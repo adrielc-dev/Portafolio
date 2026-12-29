@@ -1,15 +1,15 @@
 import type { Project, Screenshot } from '../../types'
-import inicioPropietaria from '../../../assets/projects/mifr/inicio-propietaria.webp?shot'
-import informeInscripciones from '../../../assets/projects/mifr/informe-inscripciones-oscuro.webp?shot'
-import honorarios from '../../../assets/projects/mifr/honorarios.webp?shot'
-import mapaOcupacion from '../../../assets/projects/mifr/mapa-ocupacion.webp?shot'
-import celularInicioAlumna from '../../../assets/projects/mifr/celular-inicio-alumna.webp?phone'
-import celularRutina from '../../../assets/projects/mifr/celular-rutina.webp?phone'
-import celularClasesProfesora from '../../../assets/projects/mifr/celular-clases-profesora.webp?phone'
+import inicioPropietaria from '../../../assets/projects/mifr/inicio-propietaria.webp'
+import informeInscripciones from '../../../assets/projects/mifr/informe-inscripciones-oscuro.webp'
+import honorarios from '../../../assets/projects/mifr/honorarios.webp'
+import mapaOcupacion from '../../../assets/projects/mifr/mapa-ocupacion.webp'
+import celularInicioAlumna from '../../../assets/projects/mifr/celular-inicio-alumna.webp'
+import celularRutina from '../../../assets/projects/mifr/celular-rutina.webp'
+import celularClasesProfesora from '../../../assets/projects/mifr/celular-clases-profesora.webp'
 
 // Capturas de la demo local con datos de prueba: los nombres son ficticios.
 const portada: Screenshot = {
-  picture: inicioPropietaria,
+  image: inicioPropietaria,
   alt: 'Pantalla de inicio de la propietaria en MiFR, con las clases del día, los pagos para verificar y las cuotas que vencen hoy.',
   caption:
     'Inicio de la propietaria: Las clases del día, los pagos para verificar y las cuotas que vencen.',
@@ -137,36 +137,36 @@ export const mifr: Project = {
     screenshots: [
       portada,
       {
-        picture: informeInscripciones,
+        image: informeInscripciones,
         alt: 'Informe de inscripciones en modo oscuro, con un gráfico de barras que compara las altas de cada mes de 2025 y 2026.',
         caption:
           'Informe de inscripciones en modo oscuro: Las altas y bajas del año, comparadas con el anterior.',
       },
       {
-        picture: honorarios,
+        image: honorarios,
         alt: 'Tabla de honorarios de noviembre con los alumnos a cargo, las suplencias y el total de cada profesora.',
         caption:
           'Honorarios del mes: Lo que corresponde a cada profesora por sus alumnos, con las suplencias.',
       },
       {
-        picture: mapaOcupacion,
+        image: mapaOcupacion,
         alt: 'Mapa de calor de la ocupación semanal, con el porcentaje de cupos ocupados en cada franja horaria.',
         caption: 'Mapa de ocupación: Qué tan llena está cada franja horaria de la semana.',
       },
       {
-        picture: celularInicioAlumna,
+        image: celularInicioAlumna,
         alt: 'Inicio de una alumna en el celular, con la cuota al día, la próxima clase y su racha de asistencia.',
         caption: 'Portal del alumno: El estado de la cuota, la próxima clase y la racha.',
         frame: 'mobile',
       },
       {
-        picture: celularRutina,
+        image: celularRutina,
         alt: 'Rutina de una alumna en el celular, con la ilustración del ejercicio de peso muerto.',
         caption: 'La rutina que armó la profesora, con cada ejercicio ilustrado.',
         frame: 'mobile',
       },
       {
-        picture: celularClasesProfesora,
+        image: celularClasesProfesora,
         alt: 'Vista de una profesora en el celular, con los días de la semana y sus clases de hoy con la cantidad de inscriptos.',
         caption: 'Las clases de la semana de una profesora, con los inscriptos de cada una.',
         frame: 'mobile',

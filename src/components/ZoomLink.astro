@@ -1,0 +1,29 @@
+---
+/**
+ * Miniatura que abre la captura en grande (Lightbox). El `href` real a la imagen queda para
+ * Ctrl/Cmd + clic (abrir en otra pestaña) y para cuando no hay JavaScript.
+ */
+import { getImage } from 'astro:assets'
+import { site } from '../data'
+import type { Screenshot } from '../data/types'
+
+interface Props {
+  shot: Screenshot
+  class?: string
+}
+
+const { shot, class: className } = Astro.props
+const full = await getImage({ src: shot.image, format: 'webp', quality: 70 })
+---
+
+<a
+  href={full.src}
+  data-zoom={shot.frame ?? 'desktop'}
+  data-caption={shot.caption}
+  data-astro-prefetch="false"
+  aria-label={`${site.ui.caseStudy.viewFull}: ${shot.caption}`}
+  aria-haspopup="dialog"
+  class:list={['cursor-zoom-in', className]}
+>
+  <slot />
+</a>

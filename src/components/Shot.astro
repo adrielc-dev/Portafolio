@@ -1,0 +1,34 @@
+---
+import type { Screenshot } from '../data/types'
+import Picture from './Picture.astro'
+import ZoomLink from './ZoomLink.astro'
+
+interface Props {
+  shot: Screenshot
+}
+
+const { shot } = Astro.props
+const mobile = shot.frame === 'mobile'
+---
+
+<figure>
+  <ZoomLink
+    shot={shot}
+    class={`block overflow-hidden ring-1 ring-line transition-shadow hover:ring-ink/30 ${
+      mobile ? 'mx-auto max-w-[17rem] rounded-[1.75rem] border-[6px] border-ink/85' : 'rounded-lg'
+    }`}
+  >
+    <Picture
+      image={shot.image}
+      alt={shot.alt}
+      preset={mobile ? 'phone' : 'shot'}
+      sizes={mobile ? '17rem' : '(min-width: 1152px) 50rem, (min-width: 1024px) 70vw, 100vw'}
+      class="w-full"
+    />
+  </ZoomLink>
+  <figcaption
+    class:list={['mt-3 text-sm leading-relaxed text-muted', mobile && 'mx-auto max-w-[17rem]']}
+  >
+    {shot.caption}
+  </figcaption>
+</figure>

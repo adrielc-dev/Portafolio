@@ -1,0 +1,116 @@
+---
+import '@fontsource-variable/ibm-plex-sans/wght.css'
+import '../styles/index.css'
+import fontUrl from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url'
+import Footer from '../components/Footer.astro'
+import Navbar from '../components/Navbar.astro'
+import { site } from '../data'
+
+interface Props {
+  title: string
+  description: string
+  /** Imagen para compartir en redes (1200×630), relativa a /public */
+  image?: string
+  type?: 'website' | 'article' | 'profile'
+  noindex?: boolean
+  /** Datos estructurados (schema.org) que se publican como JSON-LD */
+  jsonLd?: Record<string, unknown>
+}
+
+const {
+  title,
+  description,
+  image = site.seo.home.image,
+  type = 'website',
+  noindex = false,
+  jsonLd,
+} = Astro.props
+
+const url = new URL(Astro.url.pathname, Astro.site).href
+const imageUrl = new URL(image, Astro.site).href
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script is:inline>
+      // Aplica el tema antes de pintar para evitar el parpadeo.
+      try {
+        const t = localStorage.getItem('theme')
+        const d = t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)
+        if (d) document.documentElement.classList.add('dark')
+        // Si se eligió un tema a mano, la barra del navegador lo sigue (si no, la eligen los media de arriba).
+        if (t)
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+            m.setAttribute('content', d ? '#0f1419' : '#f6f7f9')
+          })
+      } catch {
+        /* sin acceso a localStorage: queda el tema claro */
+      }
+      // Al recargar, la página arranca desde arriba; atrás y adelante vuelven a donde estaba.
+      // El navegador restaura la posición en los dos casos, sin forma de pedirle solo uno: por eso
+      // se apaga y la posición se guarda a mano.
+      try {
+        const key = 'scroll:' + location.pathname
+        history.scrollRestoration = 'manual'
+        addEventListener('pagehide', () => sessionStorage.setItem(key, String(scrollY)))
+        if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward')
+          document.addEventListener('DOMContentLoaded', () =>
+            scrollTo({ top: Number(sessionStorage.getItem(key)), behavior: 'instant' }),
+          )
+      } catch {
+        /* sin acceso a sessionStorage: atrás y adelante arrancan desde arriba */
+      }
+    </script>
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.person.name} />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    {jsonLd && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}
+      />
+    )}
+    {/* La fuente principal se precarga para que el texto no cambie de tipografía al cargar. */}
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a
+      href="#contenido"
+      class="sr-only z-60 rounded-md bg-accent px-4 py-2 text-on-accent focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >
+      {site.ui.skipToContent}
+    </a>
+    <Navbar />
+    <main id="contenido" tabindex="-1" class="pt-16 outline-none">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      import { initSectionLinks } from '../lib/scroll'
+      initSectionLinks()
+    </script>
+  </body>
+</html>

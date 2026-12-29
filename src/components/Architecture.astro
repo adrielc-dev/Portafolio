@@ -1,0 +1,41 @@
+---
+/** Las capas del sistema de arriba hacia abajo, con los servicios externos al costado. */
+import { site } from '../data'
+import type { CaseStudy } from '../data/types'
+import Paragraphs from './Paragraphs.astro'
+import TierBox from './TierBox.astro'
+
+interface Props {
+  architecture: CaseStudy['architecture']
+}
+
+const { architecture } = Astro.props
+---
+
+<Paragraphs texts={[architecture.summary]} />
+<div class="mt-10 grid gap-8 sm:grid-cols-[minmax(0,22rem)_minmax(0,14rem)] sm:items-center sm:gap-10">
+  <ol class="grid">
+    {architecture.tiers.map((tier, i) => (
+      <li>
+        {i > 0 && (
+          <div aria-hidden="true" class="flex h-8 justify-center">
+            <span class="w-px bg-accent/60" />
+          </div>
+        )}
+        <TierBox tier={tier} />
+      </li>
+    ))}
+  </ol>
+  {architecture.external && (
+    <div>
+      <p class="mb-2 text-xs text-muted">{site.ui.caseStudy.external}</p>
+      <ul class="grid gap-4">
+        {architecture.external.map((tier) => (
+          <li>
+            <TierBox tier={tier} dashed />
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+</div>

@@ -1,5 +1,5 @@
 import type { AboutContent } from '../types'
-import photo from '../../assets/img/adriel.jpg?portrait'
+import photo from '../../assets/img/adriel.jpg'
 
 export const about: AboutContent = {
   title: 'Sobre Mí',
@@ -9,7 +9,7 @@ export const about: AboutContent = {
     'En MiFR escribí las 39 historias de usuario con las que trabajó un equipo de 7 personas, y fui integrando en la rama del frontend el trabajo del resto. En Lotería de Córdoba trabajé con Scrum en Jira y participé de las revisiones de código del equipo.',
   ],
   photo: {
-    picture: photo,
+    image: photo,
     alt: 'Retrato de Adriel Coria, con anteojos y un suéter oscuro, sobre fondo blanco.',
   },
 }

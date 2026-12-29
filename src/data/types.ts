@@ -1,14 +1,10 @@
+import type { ImageMetadata } from 'astro'
+
 /**
  * Tipos del contenido del sitio. Todos los textos viven en `src/data/<idioma>/`
  * y los componentes solo los leen: para sumar `/en/` alcanza con crear
  * `src/data/en/` con la misma forma.
  */
-
-/** Imagen procesada por vite-imagetools (`?shot`, `?portrait`): un `<picture>` con AVIF y WebP. */
-export interface Picture {
-  sources: Record<string, string>
-  img: { src: string; w: number; h: number }
-}
 
 export interface NavItem {
   /** id de la sección en la página principal */
@@ -17,8 +13,6 @@ export interface NavItem {
 }
 
 export interface SiteContent {
-  /** URL pública, sin barra final */
-  url: string
   lang: string
   locale: string
   person: {
@@ -87,7 +81,7 @@ export interface HeroContent {
 export interface AboutContent {
   title: string
   paragraphs: string[]
-  photo: { picture: Picture; alt: string }
+  photo: { image: ImageMetadata; alt: string }
 }
 
 export interface ExperienceItem {
@@ -159,7 +153,7 @@ export interface ContactContent {
 export type ProjectStatus = 'en-desarrollo' | 'terminado'
 
 export interface Screenshot {
-  picture: Picture
+  image: ImageMetadata
   alt: string
   caption: string
   /** `mobile` se muestra más angosta, como un teléfono */

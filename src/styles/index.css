@@ -201,7 +201,7 @@
 
 /*
  * Captura en grande (Lightbox): ocupa toda la pantalla, sin fondo propio; lo que se ve detrás es la
- * página desenfocada por el ::backdrop. El movimiento de la imagen lo hace Lightbox.tsx.
+ * página desenfocada por el ::backdrop. El movimiento de la imagen lo hace Lightbox.astro.
  */
 @layer components {
   .lightbox {

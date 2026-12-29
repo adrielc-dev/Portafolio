@@ -1,0 +1,72 @@
+---
+/**
+ * El tema inicial lo aplica un script inline en BaseLayout antes de pintar, así no hay parpadeo.
+ * Este botón solo lo alterna y guarda la elección. CSS muestra el ícono que corresponde.
+ */
+import { site } from '../data'
+import Icon from './Icon.astro'
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-label={site.ui.toggleTheme}
+  title={site.ui.toggleTheme}
+  class="inline-flex size-10 items-center justify-center rounded-md text-muted transition-colors hover:text-ink"
+>
+  <Icon name="moon" class="size-[18px] dark:hidden" />
+  <Icon name="sun" class="hidden size-[18px] dark:block" />
+</button>
+
+<script>
+  const root = document.documentElement
+
+  /**
+   * Cambia de tema de una sola vez: con las transiciones de color apagadas, para que botones y
+   * enlaces no se queden medio segundo con el color del tema anterior mientras el fondo ya cambió.
+   */
+  function applyTheme(dark: boolean) {
+    root.classList.add('theme-switching')
+    root.classList.toggle('dark', dark)
+    // La barra del navegador en el celular toma el color del tema que se ve, no el del sistema.
+    const bg = getComputedStyle(root).getPropertyValue('--c-bg').trim()
+    document
+      .querySelectorAll('meta[name="theme-color"]')
+      .forEach((m) => m.setAttribute('content', bg))
+    // Recién cuando los estilos nuevos ya están calculados se vuelven a prender las transiciones.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => root.classList.remove('theme-switching')),
+    )
+  }
+
+  // Si la persona nunca eligió un tema, la página sigue al sistema también cuando este cambia
+  // (por ejemplo, el modo oscuro automático al atardecer).
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    let stored: string | null = null
+    try {
+      stored = localStorage.getItem('theme')
+    } catch {
+      /* sin acceso a localStorage: se sigue al sistema */
+    }
+    if (!stored) applyTheme(e.matches)
+  })
+
+  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+    const dark = !root.classList.contains('dark')
+    const change = () => {
+      applyTheme(dark)
+      try {
+        localStorage.setItem('theme', dark ? 'dark' : 'light')
+      } catch {
+        /* modo privado: no se guarda, pero el cambio se aplica igual */
+      }
+    }
+    // Fundido corto entre los dos temas donde el navegador lo permite, salvo con menos movimiento.
+    if (
+      'startViewTransition' in document &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      document.startViewTransition(change)
+    else change()
+  })
+</script>

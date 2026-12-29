@@ -1,0 +1,19 @@
+---
+import { isTodo } from '../lib/todo'
+
+interface Props {
+  texts: string[]
+}
+
+const { texts } = Astro.props
+---
+
+<div class="max-w-prose space-y-5 text-[1.0625rem] leading-relaxed text-pretty">
+  {texts.map((text) => (
+    <p
+      class:list={[isTodo(text) && 'rounded-md border border-dashed border-accent p-4 text-accent']}
+    >
+      {text}
+    </p>
+  ))}
+</div>

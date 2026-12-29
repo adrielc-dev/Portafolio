@@ -1,0 +1,35 @@
+---
+import { site } from '../data'
+import Icon from './Icon.astro'
+import { external } from './ui'
+
+const { person } = site
+const links = [
+  { href: `mailto:${person.email}`, label: 'Email', icon: 'mail' },
+  { href: person.linkedin, label: 'LinkedIn', icon: 'linkedin' },
+  { href: person.github, label: 'GitHub', icon: 'github' },
+] as const
+---
+
+<footer class="border-t border-line">
+  <div class="mx-auto grid max-w-6xl justify-items-center gap-6 px-5 py-10 text-sm text-muted sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:px-8">
+    <p class="sm:col-start-2">
+      © {new Date().getFullYear()} {person.name}
+    </p>
+    <ul class="flex gap-2 sm:col-start-3 sm:justify-self-end">
+      {links.map((l) => (
+        <li>
+          <a
+            href={l.href}
+            aria-label={l.label}
+            title={l.label}
+            class="inline-flex size-10 items-center justify-center rounded-md transition-colors hover:text-ink"
+            {...(l.href.startsWith('http') ? external : {})}
+          >
+            <Icon name={l.icon} class="size-[18px]" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</footer>

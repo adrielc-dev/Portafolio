@@ -1,0 +1,133 @@
+---
+/**
+ * Captura en grande sobre la página desenfocada. Es un <dialog> modal: el navegador atrapa el foco,
+ * lo cierra con Escape y, al cerrar, devuelve el foco a la miniatura. La abre cualquier ZoomLink.
+ */
+import { site } from '../data'
+import Icon from './Icon.astro'
+---
+
+<dialog id="lightbox" class="lightbox">
+  <div class="flex h-full cursor-zoom-out flex-col items-center justify-center gap-4 px-4 py-16 sm:px-8">
+    {/* `contents`: la imagen se ubica como si este <div> no estuviera, y su tope de ancho es el del panel. */}
+    <div data-lightbox-image class="contents"></div>
+    <p
+      data-lightbox-caption
+      class="lightbox-fade max-w-prose text-center text-sm leading-relaxed text-ink"
+    ></p>
+    <button
+      type="button"
+      aria-label={site.ui.caseStudy.closeImage}
+      class="lightbox-fade absolute top-3 right-3 inline-flex size-10 cursor-pointer items-center justify-center rounded-full bg-surface/80 text-muted ring-1 ring-line transition-colors hover:text-ink sm:top-5 sm:right-5"
+    >
+      <Icon name="close" />
+    </button>
+  </div>
+</dialog>
+
+<script>
+  const OPEN = { duration: 450, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' }
+  const CLOSE = { duration: 300, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }
+
+  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  /**
+   * Transformación que lleva la imagen grande al lugar y tamaño exactos de la miniatura.
+   * Si alguna de las dos no tiene tamaño (no debería pasar), no hay animación.
+   */
+  function fromOrigin(origin: HTMLImageElement, img: HTMLImageElement): string | null {
+    const a = origin.getBoundingClientRect()
+    const b = img.getBoundingClientRect()
+    if (!a.width || !b.width || !a.height || !b.height) return null
+    return `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`
+  }
+
+  /** La versión grande: el mismo <picture> de la miniatura, pidiendo un archivo de más ancho. */
+  function enlarge(origin: HTMLImageElement, mobile: boolean) {
+    const picture = origin.closest('picture')?.cloneNode(true) as HTMLPictureElement | undefined
+    const img = picture?.querySelector('img')
+    if (!picture || !img) return null
+    const sizes = mobile ? '26rem' : '(min-width: 1740px) 1600px, 92vw'
+    picture.querySelectorAll('source, img').forEach((el) => el.setAttribute('sizes', sizes))
+    picture.className = 'contents'
+    img.className = `lightbox-img h-auto cursor-default shadow-2xl ring-1 ring-line ${
+      mobile ? 'rounded-[1.5rem]' : 'rounded-lg'
+    }`
+    img.loading = 'eager'
+    // El tamaño sale de las proporciones conocidas y no de la imagen cargada: así ya se puede medir
+    // (y animar desde la miniatura) en el mismo instante en que se abre, aunque todavía esté bajando.
+    const ratio = Number(img.getAttribute('width')) / Number(img.getAttribute('height'))
+    img.style.aspectRatio = String(ratio)
+    img.style.width = `min(100%, 100rem, calc((100dvh - 9rem) * ${ratio}))`
+    // Mientras baja la versión grande se ve la de la miniatura, que ya está en caché.
+    if (origin.currentSrc) img.style.backgroundImage = `url("${origin.currentSrc}")`
+    return { picture, img }
+  }
+
+  const dialog = document.querySelector<HTMLDialogElement>('#lightbox')
+  const slot = dialog?.querySelector('[data-lightbox-image]')
+  const caption = dialog?.querySelector('[data-lightbox-caption]')
+
+  if (dialog && slot && caption) {
+    let current: { origin: HTMLImageElement; img: HTMLImageElement } | null = null
+    let closing = false
+
+    const open = (link: HTMLAnchorElement): boolean => {
+      const origin = link.querySelector('img')
+      const large = origin && enlarge(origin, link.dataset.zoom === 'mobile')
+      if (!large) return false
+      const text = link.dataset.caption ?? ''
+      slot.replaceChildren(large.picture)
+      caption.textContent = text
+      dialog.setAttribute('aria-label', text)
+      current = { origin, img: large.img }
+      closing = false
+      dialog.showModal()
+      // La imagen sale desde la miniatura y crece hasta su lugar. La miniatura se oculta mientras
+      // tanto, para que se vea que es la misma imagen que se levanta de la página.
+      const from = reducedMotion() ? null : fromOrigin(origin, large.img)
+      origin.style.visibility = 'hidden'
+      if (from) large.img.animate([{ transform: from }, { transform: 'none' }], OPEN)
+      return true
+    }
+
+    const close = () => {
+      if (!current || closing) return
+      closing = true
+      const to = reducedMotion() ? null : fromOrigin(current.origin, current.img)
+      if (!to) return dialog.close()
+      // Vuelve a la miniatura mientras el fondo recupera la nitidez.
+      dialog.classList.add('is-closing')
+      current.img.animate([{ transform: 'none' }, { transform: to }], {
+        ...CLOSE,
+        fill: 'forwards',
+      }).onfinish = () => dialog.close()
+    }
+
+    // La limpieza va acá y no en `close`: el navegador también puede cerrar el diálogo por su cuenta.
+    dialog.addEventListener('close', () => {
+      if (current) current.origin.style.visibility = ''
+      current = null
+      dialog.classList.remove('is-closing')
+      slot.replaceChildren()
+    })
+
+    // Escape: se cierra con la misma animación que con un toque afuera.
+    dialog.addEventListener('cancel', (e) => {
+      e.preventDefault()
+      close()
+    })
+
+    // Tocar cualquier lugar que no sea la imagen la cierra (la X también es "afuera").
+    dialog.addEventListener('click', (e) => {
+      if (e.target !== current?.img) close()
+    })
+
+    document.querySelectorAll<HTMLAnchorElement>('a[data-zoom]').forEach((link) =>
+      link.addEventListener('click', (e) => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+        if (open(link)) e.preventDefault()
+      }),
+    )
+  }
+</script>

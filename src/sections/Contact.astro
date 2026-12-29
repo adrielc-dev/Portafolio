@@ -1,0 +1,37 @@
+---
+import Icon from '../components/Icon.astro'
+import Section from '../components/Section.astro'
+import { btnPrimary, btnSecondary, external, textLink } from '../components/ui'
+import { contact, site } from '../data'
+
+const { person } = site
+---
+
+<Section id="contacto" title={contact.title}>
+  <p class="max-w-[28ch] text-2xl leading-snug font-medium tracking-tight text-pretty sm:text-3xl">
+    {contact.body}
+  </p>
+  <p class="mt-6">
+    <a href={`mailto:${person.email}`} class={textLink}>
+      {person.email}
+    </a>
+  </p>
+  <div class="mt-8 flex flex-wrap gap-3">
+    <a href={`mailto:${person.email}`} class={btnPrimary}>
+      <Icon name="mail" class="size-4" />
+      {contact.emailLabel}
+    </a>
+    <a href={person.linkedin} class={btnSecondary} {...external}>
+      <Icon name="linkedin" class="size-4" />
+      {contact.linkedinLabel}
+    </a>
+    <a href={person.github} class={btnSecondary} {...external}>
+      <Icon name="github" class="size-4" />
+      {contact.githubLabel}
+    </a>
+    <a href={person.cvPath} download class={btnSecondary}>
+      <Icon name="download" class="size-4" />
+      {site.ui.downloadCv}
+    </a>
+  </div>
+</Section>

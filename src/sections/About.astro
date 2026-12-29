@@ -1,0 +1,23 @@
+---
+import Picture from '../components/Picture.astro'
+import Section from '../components/Section.astro'
+import { about } from '../data'
+---
+
+<Section id="sobre-mi" title={about.title}>
+  <div class="grid gap-10 md:grid-cols-[1fr_15rem] md:gap-12">
+    <div class="max-w-prose space-y-5 text-[1.0625rem] leading-relaxed">
+      {about.paragraphs.map((p) => (
+        <p>{p}</p>
+      ))}
+    </div>
+
+    <Picture
+      image={about.photo.image}
+      alt={about.photo.alt}
+      preset="portrait"
+      sizes="(min-width: 768px) 15rem, 16rem"
+      class="mx-auto block aspect-[4/5] w-64 rounded-lg border border-line object-cover md:order-none md:w-full dark:brightness-90"
+    />
+  </div>
+</Section>

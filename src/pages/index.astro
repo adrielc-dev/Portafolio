@@ -1,0 +1,24 @@
+---
+import { site } from '../data'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { personJsonLd } from '../lib/seo'
+import About from '../sections/About.astro'
+import Contact from '../sections/Contact.astro'
+import Education from '../sections/Education.astro'
+import Experience from '../sections/Experience.astro'
+import Hero from '../sections/Hero.astro'
+import Projects from '../sections/Projects.astro'
+import Skills from '../sections/Skills.astro'
+
+const jsonLd = personJsonLd(new URL('/', Astro.site).href)
+---
+
+<BaseLayout {...site.seo.home} type="profile" jsonLd={jsonLd}>
+  <Hero />
+  <About />
+  <Projects />
+  <Experience />
+  <Skills />
+  <Education />
+  <Contact />
+</BaseLayout>

@@ -1,0 +1,205 @@
+---
+import Architecture from '../../components/Architecture.astro'
+import Icon from '../../components/Icon.astro'
+import Lightbox from '../../components/Lightbox.astro'
+import Paragraphs from '../../components/Paragraphs.astro'
+import Picture from '../../components/Picture.astro'
+import Section from '../../components/Section.astro'
+import SectionLink from '../../components/SectionLink.astro'
+import Shot from '../../components/Shot.astro'
+import TechList from '../../components/TechList.astro'
+import ZoomLink from '../../components/ZoomLink.astro'
+import { btnPrimary, btnSecondary, external, textLink } from '../../components/ui'
+import { contact, projects, site } from '../../data'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { visible } from '../../lib/todo'
+
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }))
+}
+
+const { project } = Astro.props
+const t = site.ui.caseStudy
+const s = t.sections
+const cs = project.caseStudy
+const desktopShots = cs.screenshots.filter(
+  (shot) => shot.frame !== 'mobile' && shot !== project.cover,
+)
+const mobileShots = cs.screenshots.filter((shot) => shot.frame === 'mobile')
+const learnings = visible(cs.learnings, `${project.title}: ${s.learnings}`)
+---
+
+<BaseLayout
+  title={`${project.title} · Caso de Estudio · ${site.person.name}`}
+  description={project.description}
+  image={project.ogImage}
+  type="article"
+>
+  <article>
+    <header class="mx-auto max-w-6xl px-5 pt-12 pb-16 sm:px-8 md:pt-16">
+      <SectionLink
+        section="proyectos"
+        class="inline-flex items-center gap-2 py-2 text-sm text-muted transition-colors hover:text-ink"
+      >
+        <Icon name="arrowLeft" class="size-4" />
+        {t.back}
+      </SectionLink>
+
+      <div class="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">
+        <span class="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">
+          {site.ui.projects.status[project.status]}
+        </span>
+        <span>{project.context}</span>
+      </div>
+      <h1 class="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">{project.title}</h1>
+      <p class="mt-4 max-w-[40ch] text-xl leading-snug text-pretty sm:text-2xl">
+        {project.tagline}
+      </p>
+
+      <dl class="mt-10 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
+        {project.facts.map((fact) => (
+          <div class="bg-surface px-5 py-4 sm:last:odd:col-span-2 lg:last:odd:col-span-1">
+            <dt class="text-sm text-muted">{fact.label}</dt>
+            <dd class="mt-1 font-medium">{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <TechList items={project.stack} class="mt-6" />
+
+      {project.links.length > 0 && (
+        <div class="mt-8 flex flex-wrap gap-3">
+          {project.links.map((link) => (
+            <a href={link.href} class={btnSecondary} {...external}>
+              <Icon name={link.kind === 'repo' ? 'github' : 'external'} class="size-4" />
+              {link.label}
+            </a>
+          ))}
+        </div>
+      )}
+
+      {project.cover && (
+        <figure class="mt-14">
+          <div class="rounded-xl border border-line bg-accent-soft p-3 sm:p-5">
+            <ZoomLink shot={project.cover} class="block rounded-md">
+              <Picture
+                image={project.cover.image}
+                alt={project.cover.alt}
+                preset="shot"
+                sizes="(min-width: 1152px) 70rem, 100vw"
+                priority
+                class="w-full rounded-md shadow-sm ring-1 ring-line"
+              />
+            </ZoomLink>
+          </div>
+          <figcaption class="mt-3 text-sm text-muted">{project.cover.caption}</figcaption>
+        </figure>
+      )}
+    </header>
+
+    <Section id="problema" title={s.problem}>
+      <Paragraphs texts={cs.problem} />
+    </Section>
+
+    <Section id="rol" title={s.role}>
+      <Paragraphs texts={cs.role} />
+    </Section>
+
+    <Section id="requerimientos" title={s.requirements}>
+      <ul class="grid max-w-prose gap-3">
+        {cs.requirements.map((req) => (
+          <li class="flex gap-3 leading-relaxed">
+            <span aria-hidden="true" class="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent" />
+            {req}
+          </li>
+        ))}
+      </ul>
+    </Section>
+
+    <Section id="arquitectura" title={s.architecture}>
+      <Architecture architecture={cs.architecture} />
+    </Section>
+
+    <Section id="decisiones" title={s.decisions}>
+      <div class="grid gap-x-10 gap-y-8 md:grid-cols-2">
+        {cs.decisions.map((d) => (
+          <div class="border-t-2 border-accent pt-4">
+            <h3 class="font-semibold">{d.title}</h3>
+            <p class="mt-2 leading-relaxed text-pretty text-muted">{d.body}</p>
+          </div>
+        ))}
+      </div>
+    </Section>
+
+    {cs.screenshots.length > 0 && (
+      <Section id="capturas" title={s.screenshots}>
+        <div class="grid gap-12">
+          {desktopShots.map((shot) => (
+            <Shot shot={shot} />
+          ))}
+          {mobileShots.length > 0 && (
+            <div class="grid gap-10 sm:grid-cols-2 md:grid-cols-3 md:gap-6">
+              {mobileShots.map((shot) => (
+                <Shot shot={shot} />
+              ))}
+            </div>
+          )}
+        </div>
+      </Section>
+    )}
+
+    {cs.artifacts && cs.artifacts.length > 0 && (
+      <Section id="documentacion" title={s.artifacts}>
+        <ul class="grid gap-4 sm:grid-cols-2">
+          {cs.artifacts.map((a) => (
+            <li>
+              <a
+                href={a.href}
+                {...external}
+                class="group flex h-full flex-col rounded-lg border border-line bg-surface p-5 transition-colors hover:border-ink/40"
+              >
+                <span class="flex items-center justify-between gap-3 font-semibold">
+                  {a.label}
+                  <Icon
+                    name="external"
+                    class="size-4 shrink-0 text-muted transition-colors group-hover:text-ink"
+                  />
+                </span>
+                <span class="mt-2 text-sm leading-relaxed text-muted">{a.description}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    )}
+
+    <Section id="estado" title={s.status}>
+      <Paragraphs texts={cs.status} />
+    </Section>
+
+    {learnings.length > 0 && (
+      <Section id="aprendizajes" title={s.learnings}>
+        <Paragraphs texts={learnings} />
+      </Section>
+    )}
+
+    <Section id="mas-info" title={t.contactTitle}>
+      <p class="max-w-prose text-[1.0625rem] leading-relaxed">{t.contactBody}</p>
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a href={`mailto:${site.person.email}`} class={btnPrimary}>
+          <Icon name="mail" class="size-4" />
+          {contact.emailLabel}
+        </a>
+        <a href={site.person.linkedin} class={btnSecondary} {...external}>
+          <Icon name="linkedin" class="size-4" />
+          {contact.linkedinLabel}
+        </a>
+        <SectionLink section="proyectos" class={`${textLink} ml-2 text-sm`}>
+          {t.back}
+        </SectionLink>
+      </div>
+    </Section>
+  </article>
+
+  <Lightbox />
+</BaseLayout>

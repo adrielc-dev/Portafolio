@@ -1,0 +1,15 @@
+---
+import ProjectCard from '../components/ProjectCard.astro'
+import Section from '../components/Section.astro'
+import { projects, site } from '../data'
+
+const t = site.ui.projects
+---
+
+<Section id="proyectos" title={t.title} intro={t.intro}>
+  <div class="space-y-8">
+    {projects.map((project) => (
+      <ProjectCard project={project} />
+    ))}
+  </div>
+</Section>

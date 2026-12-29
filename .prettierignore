@@ -1,4 +1,5 @@
 dist
+.astro
 pnpm-lock.yaml
 public
 *.pdf

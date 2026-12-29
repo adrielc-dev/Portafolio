@@ -1,0 +1,73 @@
+---
+import { site } from '../data'
+import type { Project } from '../data/types'
+import { projectPath } from '../lib/seo'
+import Icon from './Icon.astro'
+import Picture from './Picture.astro'
+import { btnPrimary, btnSecondary, external } from './ui'
+
+interface Props {
+  project: Project
+}
+
+const { project } = Astro.props
+const t = site.ui.projects
+const path = projectPath(project.slug)
+const facts = project.facts.filter((f) => f.label === t.role || f.label === t.team)
+---
+
+<article class="overflow-hidden rounded-xl border border-line bg-surface">
+  {project.cover && (
+    <a
+      href={path}
+      tabindex="-1"
+      aria-hidden="true"
+      class="block border-b border-line bg-accent-soft p-3 sm:p-5"
+    >
+      <Picture
+        image={project.cover.image}
+        alt=""
+        preset="shot"
+        sizes="(min-width: 1152px) 50rem, (min-width: 1024px) 70vw, 100vw"
+        class="w-full rounded-md shadow-sm ring-1 ring-line"
+      />
+    </a>
+  )}
+
+  <div class="p-6 sm:p-8">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">
+      <span class="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">
+        {t.status[project.status]}
+      </span>
+      <span>{project.context}</span>
+    </div>
+
+    <h3 class="mt-4 text-2xl font-semibold tracking-tight">
+      <a href={path} class="hover:text-accent">
+        {project.title}
+      </a>
+    </h3>
+    <p class="mt-2 max-w-prose text-lg leading-snug text-pretty">{project.tagline}</p>
+
+    <dl class="mt-6 grid gap-4 text-sm sm:grid-cols-2">
+      {facts.map((fact) => (
+        <div>
+          <dt class="text-muted">{fact.label}</dt>
+          <dd class="mt-0.5 font-medium">{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href={path} class={btnPrimary}>
+        {t.caseStudy}
+      </a>
+      {project.links.map((link) => (
+        <a href={link.href} class={btnSecondary} {...external}>
+          <Icon name={link.kind === 'repo' ? 'github' : 'external'} class="size-4" />
+          {link.label}
+        </a>
+      ))}
+    </div>
+  </div>
+</article>

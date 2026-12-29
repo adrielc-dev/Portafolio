@@ -1,0 +1,41 @@
+---
+import Icon from '../components/Icon.astro'
+import SectionLink from '../components/SectionLink.astro'
+import { btnGhost, btnPrimary, btnSecondary, external } from '../components/ui'
+import { hero, site } from '../data'
+
+const { person } = site
+---
+
+<section aria-labelledby="hero-titulo" class="mx-auto max-w-6xl px-5 sm:px-8">
+  <div class="pt-20 pb-20 sm:pt-28 sm:pb-28">
+    <h1 id="hero-titulo" class="text-5xl font-semibold tracking-tight sm:text-6xl lg:text-7xl">
+      {person.name}
+    </h1>
+    <p class="mt-4 space-y-2 text-lg leading-snug font-medium text-accent sm:space-y-1 sm:text-xl">
+      {person.role.split(' · ').map((part) => (
+        <span class="block">{part}</span>
+      ))}
+    </p>
+
+    <div class="mt-10 flex flex-wrap items-center gap-3">
+      <SectionLink section="proyectos" class={btnPrimary}>
+        {hero.actions.projects}
+      </SectionLink>
+      <a href={person.cvPath} download class={btnSecondary}>
+        <Icon name="download" class="size-4" />
+        {hero.actions.cv}
+      </a>
+      <span class="flex gap-x-6 sm:ml-3">
+        <a href={person.github} class={btnGhost} {...external}>
+          <Icon name="github" class="size-4" />
+          {hero.actions.github}
+        </a>
+        <a href={person.linkedin} class={btnGhost} {...external}>
+          <Icon name="linkedin" class="size-4" />
+          {hero.actions.linkedin}
+        </a>
+      </span>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,20 @@
+---
+/** Tecnologías como texto corrido separado por puntos: más liviano que una fila de etiquetas. */
+import { site } from '../data'
+
+interface Props {
+  items: string[]
+  class?: string
+}
+
+const { items, class: className } = Astro.props
+---
+
+<ul
+  aria-label={site.ui.stackLabel}
+  class:list={['flex flex-wrap gap-y-1 text-sm text-muted', className]}
+>
+  {items.map((item) => (
+    <li class="after:mx-2 after:text-line after:content-['·'] last:after:content-none">{item}</li>
+  ))}
+</ul>

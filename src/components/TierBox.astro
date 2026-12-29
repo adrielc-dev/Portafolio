@@ -1,0 +1,21 @@
+---
+import type { ArchitectureTier } from '../data/types'
+
+interface Props {
+  tier: ArchitectureTier
+  dashed?: boolean
+}
+
+const { tier, dashed = false } = Astro.props
+---
+
+<div
+  class:list={[
+    'rounded-lg border bg-surface px-5 py-4',
+    dashed ? 'border-dashed border-ink/30' : 'border-line',
+  ]}
+>
+  <p class="text-xs font-medium tracking-wide text-muted uppercase">{tier.name}</p>
+  <p class="mt-1 font-semibold">{tier.tech}</p>
+  {tier.note && <p class="mt-1 text-sm text-muted">{tier.note}</p>}
+</div>

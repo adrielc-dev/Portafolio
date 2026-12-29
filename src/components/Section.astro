@@ -1,0 +1,35 @@
+---
+/**
+ * Sección de una página. En escritorio el título ocupa una columna angosta a la izquierda y el
+ * contenido va a la derecha, como en un documento de especificación.
+ *
+ * El margen de scroll negativo compensa el padding de arriba: al llegar desde la barra, el título
+ * queda a 6rem del borde (2rem debajo de la barra), justo donde después se queda fijo (lg:top-24).
+ */
+interface Props {
+  id: string
+  title: string
+  intro?: string
+}
+
+const { id, title, intro } = Astro.props
+const headingId = `${id}-titulo`
+---
+
+<section
+  id={id}
+  aria-labelledby={headingId}
+  class="-scroll-mt-12 border-t border-line md:-scroll-mt-16"
+>
+  <div class="mx-auto grid max-w-6xl gap-x-12 gap-y-8 px-5 py-16 sm:px-8 md:py-20 lg:grid-cols-[14rem_1fr]">
+    <header class="lg:sticky lg:top-24 lg:self-start">
+      <h2 id={headingId} class="text-2xl font-semibold tracking-tight text-balance">
+        {title}
+      </h2>
+      {intro && <p class="mt-3 max-w-xs text-sm leading-relaxed text-muted">{intro}</p>}
+    </header>
+    <div class="min-w-0">
+      <slot />
+    </div>
+  </div>
+</section>

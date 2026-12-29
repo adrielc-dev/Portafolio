@@ -1,7 +1,6 @@
 import type { SiteContent } from '../types'
 
 export const site: SiteContent = {
-  url: 'https://adrielc-dev.github.io',
   lang: 'es',
   locale: 'es_AR',
   person: {

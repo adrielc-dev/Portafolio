@@ -1,0 +1,19 @@
+---
+/**
+ * Enlace a una sección de la página principal. A diferencia de `<a href="#seccion">`, no deja el
+ * `#seccion` en la dirección: si no, al recargar la página el navegador vuelve a esa sección.
+ * El `href` real se mantiene para abrir en otra pestaña y para cuando no hay JavaScript.
+ * El comportamiento está en src/lib/scroll.ts.
+ */
+interface Props {
+  /** id de la sección de la página principal */
+  section: string
+  class?: string
+}
+
+const { section, class: className } = Astro.props
+---
+
+<a href={`/#${section}`} data-section={section} class={className}>
+  <slot />
+</a>
