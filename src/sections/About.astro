@@ -12,12 +12,13 @@ import { about } from '../data'
       ))}
     </div>
 
+    {/* En blanco y negro hasta pasar el mouse. En pantallas táctiles, donde eso no existe, va siempre a color. */}
     <Picture
       image={about.photo.image}
       alt={about.photo.alt}
       preset="portrait"
       sizes="(min-width: 768px) 15rem, 16rem"
-      class="mx-auto block aspect-[4/5] w-64 rounded-lg border border-line object-cover md:order-none md:w-full dark:brightness-90"
+      class="mx-auto block aspect-[4/5] w-64 rounded-lg border border-line object-cover md:order-none md:w-full dark:brightness-90 transition-[filter] duration-500 ease-out [@media(hover:hover)]:grayscale hover:grayscale-0"
     />
   </div>
 </Section>
