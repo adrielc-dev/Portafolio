@@ -114,14 +114,14 @@
     box-shadow: 0 0 48px -12px rgb(0 0 0 / 0.35);
     transform: translateX(-100%);
     transition-property: transform, overlay, display;
-    transition-duration: 220ms;
+    transition-duration: 180ms;
     transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
     transition-behavior: allow-discrete;
   }
 
   .drawer[open] {
     transform: translateX(0);
-    transition-duration: 420ms;
+    transition-duration: 280ms;
     transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
@@ -131,36 +131,37 @@
     }
   }
 
-  /* El fondo se oscurece a la par. */
+  /* El fondo se oscurece a la par. Se anima la opacidad y no el color, que obligaría a repintar toda la pantalla en cada cuadro. */
   .drawer::backdrop {
-    background-color: rgb(21 26 33 / 0);
-    transition-property: background-color, overlay, display;
-    transition-duration: 220ms;
+    background-color: rgb(21 26 33 / 0.35);
+    opacity: 0;
+    transition-property: opacity, overlay, display;
+    transition-duration: 180ms;
     transition-timing-function: ease-out;
     transition-behavior: allow-discrete;
   }
 
-  .drawer[open]::backdrop {
-    background-color: rgb(21 26 33 / 0.35);
-    transition-duration: 420ms;
+  .dark .drawer::backdrop {
+    background-color: rgb(0 0 0 / 0.6);
   }
 
-  .dark .drawer[open]::backdrop {
-    background-color: rgb(0 0 0 / 0.6);
+  .drawer[open]::backdrop {
+    opacity: 1;
+    transition-duration: 280ms;
   }
 
   @starting-style {
     .drawer[open]::backdrop {
-      background-color: rgb(21 26 33 / 0);
+      opacity: 0;
     }
   }
 
-  /* Los enlaces entran uno detrás de otro, apenas desplazados, mientras el panel termina de frenar. */
+  /* Los enlaces entran junto con el panel, apenas escalonados: al frenar ya se pueden leer y tocar. */
   .drawer-item {
     transition-property: opacity, transform;
-    transition-duration: 360ms;
+    transition-duration: 220ms;
     transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
-    transition-delay: calc(90ms + var(--i, 0) * 35ms);
+    transition-delay: calc(var(--i, 0) * 15ms);
   }
 
   @starting-style {
