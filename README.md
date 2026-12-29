@@ -1,33 +1,31 @@
-# adrielc-dev.github.io
+# Portafolio
 
 Portafolio personal de Adriel Coria, analista desarrollador universitario de sistemas de información y estudiante de Ingeniería en Sistemas de Información.
-Publicado en <https://adrielc-dev.github.io>.
 
 ## Stack
 
-React 19, Vite, TypeScript (estricto), Tailwind CSS 4 y React Router. No tiene backend: es un sitio estático prerenderizado y publicado en GitHub Pages.
+Astro, TypeScript (estricto) y Tailwind CSS 4. Es un sitio estático, sin backend, pensado para publicarse en Vercel.
 
 ## Cómo correrlo
 
-Requiere Node 22.18 o superior y pnpm (`corepack enable`).
+Requiere Node 24 y pnpm (`corepack enable`).
 
 ```bash
 pnpm install
-pnpm dev        # desarrollo en http://localhost:5173
-pnpm build      # build de producción + prerender en dist/client
-pnpm preview    # sirve dist/client en http://localhost:4173
+pnpm dev        # desarrollo en http://localhost:4321
+pnpm build      # build de producción en dist
+pnpm preview    # sirve dist en http://localhost:4321
 pnpm lint && pnpm typecheck && pnpm format:check
 ```
 
-## Cómo funciona el prerender
+## Cómo está organizado
 
-`pnpm build` hace tres pasos:
+- `src/pages/`: una página por archivo. `proyectos/[slug].astro` genera el caso de estudio de cada proyecto.
+- `src/sections/`: las secciones de la página principal.
+- `src/components/`: los componentes compartidos.
+- `src/data/`: todos los textos del sitio.
 
-1. `vite build` genera el bundle del navegador en `dist/client`.
-2. `vite build --ssr src/entry-server.tsx` genera una versión del sitio que corre en Node.
-3. [`scripts/prerender.ts`](scripts/prerender.ts) renderiza cada ruta (`/`, `/proyectos/<slug>/` y `404.html`) a un archivo HTML con su título, descripción y etiquetas Open Graph, y genera `sitemap.xml`.
-
-En el navegador, React hidrata ese HTML. Así el contenido se ve sin JavaScript, las vistas previas de LinkedIn muestran los datos de cada página y los links directos no dan 404 en GitHub Pages.
+Astro genera HTML puro. El único JavaScript que llega al navegador es el del menú del celular, el cambio de tema, el zoom de las capturas, los enlaces a secciones y la precarga de páginas. Cada uno es un `<script>` dentro de su componente, sin frameworks.
 
 ## Cómo agregar un proyecto
 
@@ -40,15 +38,11 @@ La página `/proyectos/<slug>/` y su entrada en el sitemap se generan solas en e
 
 ## Imágenes
 
-Las imágenes se importan con un preset y salen optimizadas en AVIF y WebP, en varios anchos:
+[`Picture.astro`](src/components/Picture.astro) genera cada imagen en AVIF y WebP, en varios anchos. El `preset` indica qué es: `portrait` (retrato), `shot` (captura de escritorio) o `phone` (captura de celular).
 
-```ts
-import foto from './foto.jpg?portrait' // retrato
-import panel from './panel.png?shot' // captura de escritorio
-import app from './app.png?phone' // captura de celular
+```astro
+<Picture image={foto} alt="…" preset="portrait" sizes="15rem" />
 ```
-
-Los presets están en [`vite.config.ts`](vite.config.ts). AVIF usa una calidad propia (`avifQuality`), porque con la misma calidad que WebP pesaba más.
 
 Las imágenes para compartir en redes (`public/og/*.png`) son archivos estáticos. Si cambia el nombre, el título o un proyecto, hay que regenerarlas.
 
@@ -60,4 +54,6 @@ Un texto que empieza con `TODO:` es contenido pendiente: en `pnpm dev` se ve res
 
 ## Deploy
 
-[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) corre en cada push a `main`: lint, formato, chequeo de tipos, build y publicación en GitHub Pages. En el repo hay que elegir **Settings → Pages → Source: GitHub Actions**.
+Vercel detecta Astro y publica cada push a `main`. Las URLs canónicas, el sitemap y las imágenes para redes salen del dominio que informa Vercel en el build (`VERCEL_PROJECT_PRODUCTION_URL`), así que cambiar de dominio no requiere tocar el código.
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) corre lint, formato, chequeo de tipos y build en cada push a `main` y en cada pull request.
