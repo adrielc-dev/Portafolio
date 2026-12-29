@@ -1,0 +1,12 @@
+node_modules
+dist
+*.local
+.DS_Store
+drafts
+
+# Originales que ya tienen su copia publicada en public/ y src/assets/
+/Adriel_Coria_CV.pdf
+/img/
+
+# Archivos que genera una extensión de VS Code
+.github/modernize/

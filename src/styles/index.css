@@ -1,0 +1,279 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tokens de color: se definen como variables para poder cambiar de tema sin recompilar. */
+:root {
+  --c-bg: #f6f7f9;
+  --c-surface: #ffffff;
+  --c-ink: #151a21;
+  --c-muted: #566070;
+  --c-line: #dce0e6;
+  --c-accent: #0e6f6a;
+  --c-accent-soft: #e3f1ef;
+  --c-on-accent: #ffffff;
+  color-scheme: light;
+}
+
+.dark {
+  --c-bg: #0f1419;
+  --c-surface: #161c23;
+  --c-ink: #e6eaef;
+  --c-muted: #9aa4b1;
+  --c-line: #29313b;
+  --c-accent: #5cc8ba;
+  --c-accent-soft: #15302e;
+  --c-on-accent: #0f1419;
+  color-scheme: dark;
+}
+
+@theme {
+  --font-sans: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-accent: var(--c-accent);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-on-accent: var(--c-on-accent);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+    /* Reserva el lugar de la barra de scroll: al abrir el menú (que la oculta) nada se corre de lado. */
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    font-feature-settings: 'ss02';
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Tailwind 4 deja los botones con la flecha; la manito avisa que se pueden tocar, como los enlaces. */
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: var(--c-accent);
+    color: var(--c-on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Secciones que reciben el foco al navegar (SectionLink): sin recuadro alrededor de toda la sección. */
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* Mientras se cambia de tema (ThemeToggle), todo cambia de color a la vez. */
+  .theme-switching,
+  .theme-switching *,
+  .theme-switching *::before,
+  .theme-switching *::after {
+    transition: none !important;
+  }
+}
+
+/*
+ * Menú del celular (Navbar): un <dialog> modal que entra desde la izquierda.
+ * Al abrir arranca rápido y frena suave al final; al cerrar se va más rápido, acelerando, para no
+ * hacer esperar. `allow-discrete` mantiene el panel visible mientras termina de salir.
+ */
+@layer components {
+  .drawer {
+    position: fixed;
+    inset: 0 auto 0 0;
+    margin: 0;
+    width: min(20rem, 85vw);
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    border-right: 1px solid var(--c-line);
+    background: var(--c-bg);
+    color: var(--c-ink);
+    box-shadow: 0 0 48px -12px rgb(0 0 0 / 0.35);
+    transform: translateX(-100%);
+    transition-property: transform, overlay, display;
+    transition-duration: 220ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
+    transition-behavior: allow-discrete;
+  }
+
+  .drawer[open] {
+    transform: translateX(0);
+    transition-duration: 420ms;
+    transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  @starting-style {
+    .drawer[open] {
+      transform: translateX(-100%);
+    }
+  }
+
+  /* El fondo se oscurece a la par. */
+  .drawer::backdrop {
+    background-color: rgb(21 26 33 / 0);
+    transition-property: background-color, overlay, display;
+    transition-duration: 220ms;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  .drawer[open]::backdrop {
+    background-color: rgb(21 26 33 / 0.35);
+    transition-duration: 420ms;
+  }
+
+  .dark .drawer[open]::backdrop {
+    background-color: rgb(0 0 0 / 0.6);
+  }
+
+  @starting-style {
+    .drawer[open]::backdrop {
+      background-color: rgb(21 26 33 / 0);
+    }
+  }
+
+  /* Los enlaces entran uno detrás de otro, apenas desplazados, mientras el panel termina de frenar. */
+  .drawer-item {
+    transition-property: opacity, transform;
+    transition-duration: 360ms;
+    transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+    transition-delay: calc(90ms + var(--i, 0) * 35ms);
+  }
+
+  @starting-style {
+    .drawer[open] .drawer-item {
+      opacity: 0;
+      transform: translateX(-12px);
+    }
+  }
+
+  /* Con menos movimiento: el panel aparece con un fundido corto, sin desplazarse. */
+  @media (prefers-reduced-motion: reduce) {
+    .drawer,
+    .drawer[open] {
+      transform: none;
+      transition-property: opacity, overlay, display;
+      transition-duration: 150ms;
+    }
+
+    .drawer {
+      opacity: 0;
+    }
+
+    .drawer[open] {
+      opacity: 1;
+    }
+
+    @starting-style {
+      .drawer[open] {
+        opacity: 0;
+      }
+    }
+
+    .drawer-item {
+      transition: none;
+    }
+  }
+}
+
+/*
+ * Captura en grande (Lightbox): ocupa toda la pantalla, sin fondo propio; lo que se ve detrás es la
+ * página desenfocada por el ::backdrop. El movimiento de la imagen lo hace Lightbox.tsx.
+ */
+@layer components {
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  .lightbox::backdrop {
+    background-color: rgb(246 247 249 / 0.6);
+    backdrop-filter: blur(16px) saturate(1.1);
+    opacity: 0;
+    transition: opacity 300ms ease-out;
+  }
+
+  .dark .lightbox::backdrop {
+    background-color: rgb(15 20 25 / 0.7);
+  }
+
+  .lightbox[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .lightbox[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* La imagen siempre se escala desde su esquina, para que coincida con la miniatura. */
+  .lightbox-img {
+    transform-origin: top left;
+    background-size: 100% 100%;
+  }
+
+  /* Texto y X: aparecen cuando la imagen ya casi llegó, y se van primero al cerrar. */
+  .lightbox-fade {
+    transition: opacity 250ms ease-out 200ms;
+  }
+
+  @starting-style {
+    .lightbox[open] .lightbox-fade {
+      opacity: 0;
+    }
+  }
+
+  .lightbox.is-closing .lightbox-fade {
+    opacity: 0;
+    transition-duration: 120ms;
+    transition-delay: 0s;
+  }
+
+  .lightbox.is-closing::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Con el menú o una captura abiertos, la página de atrás no se desplaza. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* Fundido entre temas: un poco más rápido que el de fábrica, para que el botón responda al instante. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}

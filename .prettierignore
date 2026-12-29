@@ -1,0 +1,6 @@
+dist
+pnpm-lock.yaml
+public
+*.pdf
+drafts
+.github/modernize
