@@ -11,3 +11,6 @@ drafts
 
 # Archivos que genera una extensión de VS Code
 .github/modernize/
+
+# Notas personales para entrevistas
+/entrevista/
